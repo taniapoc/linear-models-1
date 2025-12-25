@@ -1,0 +1,109 @@
+---
+title: "Linear Models 1"
+author: "Tania Pocrnjic"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# Problem 1
+## a) 
+The simple linear regression model for these data is: $Y_i = \beta_0 + \beta_1 x_i + \epsilon_i$, where $Y_i$ denotes the IQ of the i-th child at age 5, $x_i$ denotes the birthweight of the i-th child, and $\epsilon_i$ denotes the error associated with the i-th child. 
+
+## b) 
+The slope parameter $\beta_1$ is the expected change in IQ at age 5, based on a 1 gram increase in the child's birthweight. 
+
+## c) 
+``` {r}
+data <- read.table("IQ.txt", header = TRUE)
+fit <- lm(IQ ~ birthweight, data = data)
+summary(fit)
+params <- summary(fit)$coefficients
+params
+```
+
+## d) 
+``` {r}
+data <- read.table("IQ.txt", header = TRUE)
+data
+plot(data=data, IQ ~ birthweight, main="IQ of a child at age 5 vs. birthweight", xlab="birthweight", ylab="IQ at age 5")
+abline(lm(IQ ~ birthweight, data=data), col="black")
+```
+
+## e)
+``` {r}
+confint(fit, parm = "birthweight", level = 0.99)
+```
+The 99% confidence interval for the effect of birthweight (on IQ) is (-0.001283697, 0.01923205)
+
+## f)
+``` {r}
+predict(fit, newdata = data.frame(birthweight = 750), se.fit = TRUE,
+        interval = "confidence", level = 0.99)
+```
+The 99% confidence interval for the mean IQ of babies with a birthweight of 750g is (90.09397, 97.39864)
+
+
+# Problem 2
+## a)
+Model: $Y = \beta_1x + c$
+
+$S = \sum_{i=1}^{n} \epsilon_i^2$ <br>
+$S = \sum_{i=1}^{n} (y_i-\mu_i)^2$ <br>
+$S = \sum_{i=1}^{n} (y_i - (\beta_0 + \beta_1x_i))^2$ <br>
+$S = \sum_{i=1}^{n} (y_i - c - \beta_1x_i)^2$ <br>
+$\frac{\partial}{\partial \beta_1}S = \frac{\partial}{\partial \beta_1}\sum_{i=1}^{n} (y_i - c - \beta_1x_i)^2$ <br>
+$\frac{\partial}{\partial \beta_1}S = -2\sum_{i=1}^{n} x_i(y_i - c - \beta_1x_i)$ <br>
+Set to 0 and solve for $\tilde\beta_1$ <br>
+$0 = -2\sum_{i=1}^{n} x_i(y_i - c - \tilde\beta_1x_i)$ <br>
+$0 = \sum_{i=1}^{n} x_i y_i - \sum_{i=1}^{n} c x_i -\sum_{i=1}^n \tilde\beta_1 x_i^2$ <br>
+$0 = \sum_{i=1}^{n} x_i y_i - cn\bar{x} - \tilde\beta_1\sum_{i=1}^n x_i^2$ <br>
+$\tilde\beta_1 = \frac{(\sum_{i-=1}^{n} x_i y_i) - cn\bar{x}}{\sum_{i=1}^{n} x_i^2}$  <br>
+$\hat\beta_1 = \frac{(\sum_{i-=1}^{n} x_i Y_i) - cn\bar{x}}{\sum_{i=1}^{n} x_i^2}$  <br>
+
+## b)
+Show that $E[\hat\beta_1] = \beta_1$: 
+
+$E[\hat\beta_1] = E[\frac{(\sum_{i-=1}^{n} x_i y_i) - cn\bar{x}}{\sum_{i=1}^{n} x_ii^2}]$ <br>
+$E[\hat\beta_1] = \frac{\sum_{i=1}^{n}x_i E[Y_i] - cn\bar{x}}{\sum_{i=1}^{n}x_i^2}$ <br>
+$E[\hat\beta_1] = \frac{\sum_{i=1}^{n}x_i (\beta_0 + \beta_1 x_i) - cn\bar{x}}{\sum_{i=1}^{n} x_i^2}$ <br>
+$E[\hat\beta_1] = \frac{\sum_{i=1}^{n}x_i (c + \beta_1 x_i) - cn\bar{x}}{\sum_{i=1}^{n} x_i^2}$ <br>
+$E[\hat\beta_1] = \frac{\sum_{i=1}^{n} x_i c +\sum_{i=1}^{n}\beta_1 x_i^2 - cn\bar{x}}{\sum_{i=1}^{n}x_i^2}$ <br>
+$E[\hat\beta_1] = \frac{c n \bar{x} + \beta_1\sum_{i=1}^{n}x_i^2 - cn\bar{x}}{\sum_{i=1}^{n}x_i^2}$ <br>
+$E[\hat\beta_1] = \beta_1$ <br>
+
+## c)
+Derive the variance of $\hat\beta_1$: 
+
+$\hat\beta_1 = \frac{\sum_{i=1}^{n}x_i Y_i - cn\bar{x}}{\sum_{i=1}^{n}x_i^2}$ <br> 
+$Var[\hat\beta_1] = Var[\frac{\sum_{i=1}^{n}x_i Y_i - cn\bar{x}}{\sum_{i=1}^{n}x_i^2}]$ <br> 
+$Var[\hat\beta_1] = Var[\frac{\sum_{i=1}^{n}x_i Y_i}{\sum_{i=1}^{n}x_i^2}$ - $\frac{cn\bar{x}}{\sum_{i=1}^{n}x_i^2}]$ <br> 
+$Var[\hat\beta_1] = Var[\frac{\sum_{i=1}^{n}x_i Y_i}{\sum_{j=1}^{n}x_j^2}]$ <br>
+Let $A_i = \frac{x_i}{\sum_{j=1}^{n} x_j^2}$ <br>
+$Var[\hat\beta_1] = Var[\sum_{i=1}^{n} A_i Y_i]$ <br>
+$Var[\hat\beta_1] = \sum_{i=1}^{n} A_i Var[Y_i]$ <br>
+$Var[\hat\beta_1] = \sigma^2 \sum_{i=1}^{n} A_i^2$ <br>
+$Var[\hat\beta_1] = \sigma^2 \sum_{i=1}^{n} (\frac{x_i}{\sum_{j=1}^{n} x_j^2})^2$ <br>
+$Var[\hat\beta_1] = \sigma^2 \frac{\sum_{i=1}^{n} x_i^2}{(\sum_{i=1}^{n} x_i^2)^2}$ <br>
+$Var[\hat\beta_1] = \frac{\sigma^2}{\sum_{i=1}^{n} x_i^2}$ <br>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
